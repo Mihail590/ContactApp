@@ -1,0 +1,50 @@
+using Microsoft.AspNetCore.Mvc;
+
+public class ContactManagementController : BaseController
+{
+    private readonly ContactStorage storage;
+
+    public ContactManagementController(ContactStorage storage)
+    {
+        this.storage = storage;
+    }
+
+    [HttpPost("contacts")]
+    public IActionResult Create([FromBody] Contact contact)
+    {
+        bool res = storage.Add(contact);
+        if (res) { return Created(); }
+        return Conflict("Контакт с указанным ID существует");
+    }
+
+    [HttpGet("contacts")]
+    public ActionResult<List<Contact>> GetContacts()
+    {
+        return Ok(storage.GetContacts());
+    }
+
+    [HttpDelete("contacts/{id}")]
+    public IActionResult Delete(int id)
+    {
+        bool res = storage.Remove(id);
+        if (res) return NoContent();
+        return BadRequest("Ошибка ID");
+    }
+
+    [HttpPut("contacts/{id}")]
+    public IActionResult Update([FromBody] ContactDto contactDto, int id)
+    {
+        bool res = storage.UpdateContacts(contactDto, id);
+        if (res) return Ok();
+        return Conflict("Контакт с указанным ID не нашелся");
+    }
+
+    [HttpGet("contacts/{id}")]
+    public IActionResult GetById(int id)
+    {
+        if (id < 0) return BadRequest("Неверно указан ID");
+        Contact res = storage.GetById(id);
+        if (res == null) return NotFound("Контакт с заданным ID не найден");
+        return Ok(res);
+    }
+}
