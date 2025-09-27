@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-public class ContactStorage
+public class InMemoryStorage : IStorage
 {
     private List<Contact> Contacts { get; set; }
 
-    public ContactStorage()
+    public InMemoryStorage()
     {
         this.Contacts = new List<Contact>();
         for (int i = 1; i <= 5; i++)
@@ -24,14 +24,14 @@ public class ContactStorage
         return Contacts;
     }
 
-    public bool Add(Contact contact)
+    public Contact Add(Contact contact)
     {
         foreach (var item in Contacts)
         {
-            if (contact.Id == item.Id) { return false; }
+            if (contact.Id == item.Id) { return null; }
         }
         Contacts.Add(contact);
-        return true;
+        return contact;
     }
 
     public bool Remove(int id)

@@ -1,19 +1,5 @@
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddOpenApi();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddControllers();
-builder.Services.AddSingleton<ContactStorage>();
-
-builder.Services.AddCors(opt =>
-opt.AddPolicy("CorsPolisy", polisy =>
-{
-    polisy.AllowAnyMethod()
-    .AllowAnyHeader()
-    .WithOrigins(args[0]);
-})
-);
-
+builder.Services.AddServiceCollection(builder.Configuration);
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
@@ -21,6 +7,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseSwagger();
 app.UseSwaggerUI();
+app.Services.AddCustomService(builder.Configuration);
 app.MapControllers();
 app.UseCors("CorsPolisy");
 

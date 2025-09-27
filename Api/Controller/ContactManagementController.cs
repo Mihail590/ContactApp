@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 
 public class ContactManagementController : BaseController
 {
-    private readonly ContactStorage storage;
+    private readonly IStorage storage;
 
-    public ContactManagementController(ContactStorage storage)
+    public ContactManagementController(IStorage storage)
     {
         this.storage = storage;
     }
@@ -12,8 +12,8 @@ public class ContactManagementController : BaseController
     [HttpPost("contacts")]
     public IActionResult Create([FromBody] Contact contact)
     {
-        bool res = storage.Add(contact);
-        if (res) { return Created(); }
+        Contact res = storage.Add(contact);
+        if (res != null) { return Ok(contact); }
         return Conflict("Контакт с указанным ID существует");
     }
 
@@ -32,7 +32,7 @@ public class ContactManagementController : BaseController
     }
 
     [HttpPut("contacts/{id}")]
-    public IActionResult Update([FromBody] ContactDto contactDto, int id)
+    public IActionResult UpdateContacts([FromBody] ContactDto contactDto, int id)
     {
         bool res = storage.UpdateContacts(contactDto, id);
         if (res) return Ok();

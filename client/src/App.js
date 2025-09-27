@@ -7,12 +7,12 @@ const baseApiUrl = process.env.REACT_APP_API_URL;
 const App = () => {
   const [contacts, setContacts] = useState([])
 
-  const url = `${baseApiUrl}/contacts`
+  const url = `${baseApiUrl}/contacts`;
   useEffect(() => {
     axios.get(url).then(
       res => setContacts(res.data)
-    )
-  }, [])
+    );
+  }, []);
 
   const deleteContact = (id) => {
     const urlDel = `${baseApiUrl}/contacts/${id}`
@@ -21,14 +21,14 @@ const App = () => {
   }
 
   const addContact = (contactName, contactEmail) => {
-    const newId = contacts.length === 0 ? 1 : contacts.sort((x, y) => x.id - y.id)[contacts.length - 1].id + 1
     const item = {
-      id: newId,
       name: contactName,
       email: contactEmail
     }
-    axios.post(url, item)
-    setContacts([...contacts, item])
+    const url = `${baseApiUrl}/contacts`;
+    axios.post(url, item).then(
+      response => setContacts([...contacts, response.data])
+    );
   }
 
   return (
