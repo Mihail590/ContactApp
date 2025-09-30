@@ -10,7 +10,7 @@ public class FakerInitializer : IInitializer
         this.connectionString = connectionString;
     }
 
-    public void Initializer()
+    public void Initialize()
     {
         using var connection = new SqliteConnection(connectionString);
         connection.Open();

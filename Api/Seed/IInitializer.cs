@@ -1,4 +1,4 @@
 public interface IInitializer
 {
-    void Initializer();
+    void Initialize();
 }

@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 
 public class ContactManagementController : BaseController
 {
-    private readonly IStorage storage;
+    private readonly IPaginationStorage storage;
 
-    public ContactManagementController(IStorage storage)
+    public ContactManagementController(IPaginationStorage storage)
     {
         this.storage = storage;
     }
@@ -40,11 +40,26 @@ public class ContactManagementController : BaseController
     }
 
     [HttpGet("contacts/{id}")]
-    public IActionResult GetById(int id)
+    public IActionResult GetContactById(int id)
     {
         if (id < 0) return BadRequest("Неверно указан ID");
-        Contact res = storage.GetById(id);
+        Contact res = storage.GetContactById(id);
         if (res == null) return NotFound("Контакт с заданным ID не найден");
         return Ok(res);
+    }
+
+    [HttpGet("contacts/page")]
+    public IActionResult GetContacts(int PageNumber = 1, int PageSize = 5)
+    {
+        var (contacts, total) = storage.GetContacts(PageNumber, PageSize);
+
+        var response = new
+        {
+            Contacts = contacts,
+            TotalCount = total,
+            CurrentPage = PageNumber,
+            PageSize = PageSize
+        };
+        return Ok(response);
     }
 }

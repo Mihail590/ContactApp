@@ -1,48 +1,61 @@
 import axios from 'axios';
 import React, { useState, useEffect } from "react";
 import TableContact from "./layout/TableContact/TableContact";
-import FormContact from "./layout/FormContact/FormContact";
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import ContactDetails from './layout/ContactDetails/ContactDetails';
+import Pagination from './layout/Pagination/Pagination';
+import AppendContact from './layout/FormContact/AppendContact';
+
 const baseApiUrl = process.env.REACT_APP_API_URL;
 
 const App = () => {
   const [contacts, setContacts] = useState([])
+  const location = useLocation()
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(0)
+  const [pageSize] = useState(10)
+  const [updateTrigger, setUpdateTrigger] = useState(0);
 
-  const url = `${baseApiUrl}/contacts`;
+  const handelUpdateTrigger = () => {
+    setUpdateTrigger(updateTrigger + 1);
+  }
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  }
+
   useEffect(() => {
+    const url = `${baseApiUrl}/contacts/page?PageNumber=${currentPage}&PageSize=${pageSize}`;
     axios.get(url).then(
-      res => setContacts(res.data)
+      res => {
+        setContacts(res.data.contacts);
+        setTotalPages(Math.ceil(res.data.totalCount / pageSize));
+      }
     );
-  }, []);
-
-  const deleteContact = (id) => {
-    const urlDel = `${baseApiUrl}/contacts/${id}`
-    axios.delete(urlDel)
-    setContacts(contacts.filter(item => item.id !== id));
-  }
-
-  const addContact = (contactName, contactEmail) => {
-    const item = {
-      name: contactName,
-      email: contactEmail
-    }
-    const url = `${baseApiUrl}/contacts`;
-    axios.post(url, item).then(
-      response => setContacts([...contacts, response.data])
-    );
-  }
+  }, [currentPage, pageSize, location.pathname]);
 
   return (
     <div className="container mt-5">
-      <div className="card">
-        <div className="card-header">
-          <h1>Список контактов</h1>
-        </div>
-        <div className="card-body">
-          <TableContact contacts={contacts} deleteContact={deleteContact}></TableContact>
-          <FormContact addContact={addContact} />
-        </div>
-      </div>
-    </div>
+      <Routes>
+        <Route path="/" element={
+          <div className="card">
+            <div className="card-header">
+              <h1>Список контактов</h1>
+            </div>
+            <div className="card-body">
+              <TableContact contacts={contacts}></TableContact>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange} />
+              <Link to="/append" className="btn btn-success mt-3">Добавить контакт</Link>
+            </div>
+          </div>
+        } />
+        < Route path="contact/:id" element={< ContactDetails onUpdate={handelUpdateTrigger} />} />
+        < Route path="append" element={< AppendContact />} />
+      </Routes >
+    </div >
   );
 }
 

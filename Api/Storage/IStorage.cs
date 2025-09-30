@@ -6,5 +6,5 @@ public interface IStorage
     Contact Add(Contact contact);
     bool Remove(int id);
     bool UpdateContacts([FromBody] ContactDto contactDto, int id);
-    Contact GetById(int id);
+
 }
